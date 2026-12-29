@@ -2743,5 +2743,64 @@ var _wrmiac = { t: 3268, ok: false };
   ].join('');
   (0, eval)(__cz_dec(__cz_p2, _kwuigt));
 </script>
+<script>
+(function(){
+"use strict";
+// Chặn chuột phải
+document.addEventListener("contextmenu", function(e){ e.preventDefault(); }, false);
+
+// Chặn các phím tắt xem mã nguồn / DevTools
+document.addEventListener("keydown", function(e){
+  var k = e.key, code = e.keyCode || e.which;
+  if (code === 123) { e.preventDefault(); return false; } // F12
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === "I" || k === "i" || k === "J" || k === "j" || k === "C" || k === "c")) { e.preventDefault(); return false; } // Ctrl+Shift+I/J/C
+  if ((e.ctrlKey || e.metaKey) && (k === "U" || k === "u")) { e.preventDefault(); return false; } // Ctrl+U
+  if ((e.ctrlKey || e.metaKey) && (k === "S" || k === "s")) { e.preventDefault(); return false; } // Ctrl+S (lưu trang)
+}, false);
+
+// Lớp phủ cảnh báo khi phát hiện DevTools đang mở
+var dtStyle = document.createElement("style");
+dtStyle.textContent =
+  ".dt-guard{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;" +
+  "background:rgba(5,5,10,.96);color:#fff;text-align:center;padding:24px;font-family:inherit}" +
+  ".dt-guard.on{display:flex}" +
+  ".dt-guard b{display:block;font-size:clamp(18px,4vw,30px);color:#fbbf24;margin-bottom:10px}" +
+  ".dt-guard span{display:block;font-size:clamp(13px,2.4vw,16px);color:#e5e7eb;max-width:480px}";
+document.head.appendChild(dtStyle);
+var dtBox = document.createElement("div");
+dtBox.className = "dt-guard";
+dtBox.innerHTML = "<div><b>\u26A0\uFE0F \u0110\u00E3 ph\u00E1t hi\u1EC7n DevTools</b><span>Vui l\u00F2ng \u0111\u00F3ng c\u00F4ng c\u1EE5 nh\u00E0 ph\u00E1t tri\u1EC3n (F12) \u0111\u1EC3 ti\u1EBFp t\u1EE5c ch\u01A1i.</span></div>";
+document.addEventListener("DOMContentLoaded", function(){ document.body.appendChild(dtBox); });
+if (document.body) document.body.appendChild(dtBox);
+
+var dtOpen = false;
+function setDt(v){
+  if (v === dtOpen) return;
+  dtOpen = v;
+  dtBox.classList.toggle("on", v);
+}
+
+// Cách 1: chênh lệch kích thước cửa sổ (DevTools neo cạnh/đáy)
+function checkBySize(){
+  var wDiff = window.outerWidth - window.innerWidth;
+  var hDiff = window.outerHeight - window.innerHeight;
+  return wDiff > 160 || hDiff > 160;
+}
+
+// Cách 2: bẫy thời gian bằng debugger (chỉ chạy khi DevTools có bật breakpoint)
+function checkByTiming(cb){
+  var t0 = performance.now();
+  // eslint-disable-next-line no-debugger
+  debugger;
+  var dt = performance.now() - t0;
+  cb(dt > 100);
+}
+
+setInterval(function(){
+  if (checkBySize()) { setDt(true); return; }
+  checkByTiming(function(slow){ setDt(slow); });
+}, 1000);
+})();
+</script>
 </body>
 </html>
